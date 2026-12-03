@@ -116,7 +116,7 @@ nav button[aria-current="true"]{color:var(--shu)}
   };
 
   const S = {
-    cards: [], byId: {}, related: {}, order: [],
+    cards: [], byId: {}, related: {}, groups: {}, order: [],
     trail: [], view: 'shelf', reading: null, count: null, timer: null,
     marks: store.get('marks', {}),       // id -> 出会った語
     authors: store.get('authors', {}),   // 作者名 -> true
@@ -150,6 +150,7 @@ nav button[aria-current="true"]{color:var(--shu)}
       const res = await fetch('data/cards.json', { cache: 'no-cache' });
       const data = await res.json();
       S.related = data.related || {};
+      S.groups = data.groups || {};   // 似た意味の語の仲間
       S.cards = (data.cards || []).map((c) => ({
         id: String(c.id), title: c.title || '無題', author: (c.author || '').trim(),
         url: safeUrl(c.url), site: c.site || siteOf(c.url), ep: c.ep || '',
@@ -170,9 +171,11 @@ nav button[aria-current="true"]{color:var(--shu)}
   function shelf() {
     const w = current();
     if (!w) return S.order;
+    const g = (t) => S.groups[t] || t;
+    const same = (c) => c.tags.some((t) => g(t) === g(w));   // 同じ語か、同じ仲間の語
     const near = S.related[w] || [];
-    const exact = S.order.filter((c) => c.tags.includes(w));
-    const close = S.order.filter((c) => !c.tags.includes(w) && c.tags.some((t) => near.includes(t)));
+    const exact = S.order.filter(same);
+    const close = S.order.filter((c) => !same(c) && c.tags.some((t) => near.includes(t)));
     return exact.concat(close);
   }
 
