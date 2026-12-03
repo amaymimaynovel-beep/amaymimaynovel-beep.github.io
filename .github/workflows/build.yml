@@ -1,0 +1,68 @@
+# main に何かを置いたとき、1時間ごと、手動のときに、cards.json を作り直してサイトを公開します。
+# 事前に Settings → Pages → Source を「GitHub Actions」にしておいてください。
+name: 棚を作って公開する
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # Actions の画面から手動でも動かせる
+  schedule:
+    - cron: "0 * * * *"   # 1時間ごとにスプレッドシートを見に行く
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 単語に分ける道具を入れる
+        run: pip install sudachipy sudachidict_core
+
+      - name: スプレッドシートから最新の回答を取ってくる
+        if: ${{ vars.SHEET_CSV_URL != '' }}
+        env:
+          SHEET_CSV_URL: ${{ vars.SHEET_CSV_URL }}
+        run: curl -sSfL "$SHEET_CSV_URL" -o data/source.csv
+
+      - name: source.csv から cards.json を作る
+        run: |
+          if [ -f data/source.csv ]; then
+            python -W ignore scripts/build.py
+          else
+            echo "data/source.csv がないので、いまの cards.json をそのまま使います"
+          fi
+
+      - name: 公開するファイルをまとめる
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          cp data/cards.json _site/data/
+          if [ -f CNAME ]; then cp CNAME _site/; fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
