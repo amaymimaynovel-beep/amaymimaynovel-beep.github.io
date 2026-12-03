@@ -62,7 +62,7 @@ def read_rows():
         "title": find_col(head, "タイトル", "題名"),
         "author": find_col(head, "作者"),
         "text": find_col(head, "本文"),
-        "url": find_col(head, "URL", "url"),
+        "url": find_col(head, "URL", "url", "場所", "リンク", "link"),
         "agree": find_col(head, "同意"),
         "ep": find_col(head, "話数", "何話"),
     }
