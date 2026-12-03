@@ -37,6 +37,9 @@ jobs:
           SHEET_CSV_URL: ${{ vars.SHEET_CSV_URL }}
         run: curl -sSfL "$SHEET_CSV_URL" -o data/source.csv
 
+      - name: 似た意味の語の辞書を取ってくる
+        run: curl -sSfL https://raw.githubusercontent.com/WorksApplications/SudachiDict/develop/src/main/text/synonyms.txt -o synonyms.txt || echo "辞書を取れなかったので、似た意味の語の仲間分けなしで続けます"
+
       - name: source.csv から cards.json を作る
         run: |
           if [ -f data/source.csv ]; then
