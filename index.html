@@ -1,1 +1,343 @@
-boutou.jp 準備中
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>三行半 | boutou.jp</title>
+<meta name="description" content="途切れた冒頭と出会う棚">
+<meta name="theme-color" content="#F4F0E8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F0E8; --card:#FBF9F4; --line:#E2DCD0; --line2:#D6CFC2;
+  --ink:#22201C; --ink2:#4A453E; --mute:#6B655C; --faint:#8A8276;
+  --shu:#B23A2A; --shu-dark:#8E2C1F;
+  --serif:'Shippori Mincho',serif; --sans:'Noto Sans JP',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--shu)}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:14px 20px 10px;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.12em}
+.sub{font-size:12px;color:var(--mute)}
+main{flex:1;padding:0 16px 96px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:2;background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr}
+nav button{min-height:52px;font-size:13px;font-weight:500;color:var(--mute)}
+nav button[aria-current="true"]{color:var(--shu)}
+
+.trail{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 0;overflow-x:auto;white-space:nowrap;font-size:13px}
+.trail .lbl{color:var(--mute)}
+.trail .w{font-family:var(--serif);font-size:15px;color:var(--ink2)}
+.trail .w.cur{color:var(--shu)}
+.trail .arw{color:#A39B8E}
+.pill{min-height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:16px;font-size:12px;color:var(--ink2)}
+.trail .pill{margin-left:auto}
+.cap{font-size:12px;color:var(--mute);padding:4px 4px 0}
+
+.list{display:flex;flex-direction:column;gap:16px;padding-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px 20px 4px}
+.text{margin:0;font-family:var(--serif);font-size:16px;line-height:2;letter-spacing:.04em;text-align:justify}
+.text .tw{display:inline;border-bottom:1px dotted #B8AFA0;line-height:1.6}
+.dots{color:var(--faint)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
+.tag{min-height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:16px;font-size:13px;font-family:var(--serif)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px}
+.ttl{font-family:var(--serif);font-size:12px;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acts{flex:none;display:flex;align-items:center;gap:14px}
+.mark{display:flex;align-items:center;gap:4px;min-height:44px;font-size:12px;color:var(--ink2)}
+.mark[aria-pressed="true"]{color:var(--shu)}
+.mark svg path{fill:none;stroke:var(--shu);stroke-width:1.4;stroke-linejoin:round}
+.mark[aria-pressed="true"] svg path{fill:var(--shu)}
+.go{min-height:44px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;color:var(--shu)}
+
+.back{min-height:44px;font-size:13px;color:var(--ink2);margin-top:8px}
+.dest{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px 20px 18px;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.dest h2{margin:0;font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.5}
+.dest .note{font-size:13px;color:var(--ink2)}
+.bar{height:2px;background:#E8E2D6;margin:12px 0 6px;overflow:hidden}
+.bar i{display:block;height:2px;background:var(--shu);transition:width 1s linear}
+.row{display:flex;gap:10px}
+.btn{min-height:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;text-decoration:none}
+.btn.main{flex:1;background:var(--shu);color:#fff}
+.btn.main:hover{background:var(--shu-dark)}
+.btn.sub{flex:none;padding:0 16px;border:1px solid var(--line2);color:var(--ink2);font-size:13px}
+.who{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 4px 0}
+.who .by{font-size:12px;color:var(--mute)}
+.who .by b{font-family:var(--serif);font-weight:400;font-size:14px;color:var(--ink)}
+.who .from{font-size:11px;color:var(--shu);margin-top:2px}
+.who .r{flex:none;display:flex;gap:6px}
+.rem{min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:20px;font-size:12px;color:var(--ink2)}
+.rem[aria-pressed="true"]{border-color:var(--shu);color:var(--shu)}
+.round{width:40px;height:40px;border:1px solid var(--line2);border-radius:20px;justify-content:center}
+.sec{border-top:1px solid var(--line);margin-top:16px;padding-top:4px;display:flex;flex-direction:column;gap:8px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:4px 6px 4px 14px;display:flex;align-items:center;gap:8px}
+.mini .open{flex:1;min-width:0;text-align:left;padding:8px 0;display:flex;flex-direction:column;gap:2px}
+.mini .h{font-family:var(--serif);font-size:14px;line-height:1.8}
+.mini .t{font-family:var(--serif);font-size:12px;color:var(--mute)}
+.mini .t em{font-style:normal;color:var(--shu)}
+.mini .mark{width:44px;height:44px;justify-content:center}
+.group{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px;border-bottom:1px solid var(--line);min-height:44px}
+.gname{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.06em}
+.gname.dim{font-size:13px;color:var(--mute);font-weight:400}
+.gone{font-size:13px;color:var(--mute);padding:12px 14px;border:1px dashed var(--line2);border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.empty{padding:40px 4px;font-size:14px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">三行半</div>
+    <div class="sub">途切れた冒頭と出会う棚</div>
+  </header>
+  <main id="main" aria-live="polite"><p class="empty">棚を開いています…</p></main>
+</div>
+<nav><div class="in">
+  <button data-act="tab" data-v="shelf" id="tabShelf">棚</button>
+  <button data-act="tab" data-v="marks" id="tabMarks">しおりと書き手</button>
+</div></nav>
+
+<script>
+(() => {
+  'use strict';
+  const SECS = 5;
+  const UNNAMED = '名を伏せた書き手';
+  const SITES = [['kakuyomu.jp','カクヨム'],['syosetu.com','小説家になろう'],['pixiv.net','pixiv'],['note.com','note'],['booth.pm','BOOTH'],['alphapolis.co.jp','アルファポリス'],['estar.jp','エブリスタ']];
+
+  // ---- 端末内の保存（使えない環境でも止まらないように） ----
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('boutou.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('boutou.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  const S = {
+    cards: [], byId: {}, related: {}, order: [],
+    trail: [], view: 'shelf', reading: null, count: null, timer: null,
+    marks: store.get('marks', {}),       // id -> 出会った語
+    authors: store.get('authors', {}),   // 作者名 -> true
+    revealed: store.get('revealed', {})  // id -> true（名札を見た）
+  };
+  const save = () => { store.set('marks', S.marks); store.set('authors', S.authors); store.set('revealed', S.revealed); };
+
+  // ---- 小道具 ----
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeUrl = (u) => /^https?:\/\//i.test(u || '') ? u : '';
+  const siteOf = (u) => { const h = SITES.find(([d]) => (u || '').includes(d)); return h ? h[1] : '作者のサイト'; };
+  const ribbon = '<svg width="12" height="18" viewBox="0 0 14 22" aria-hidden="true"><path d="M1 1h12v20l-6-5-6 5z"/></svg>';
+  const $main = document.getElementById('main');
+
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  // 同じ作者が続かないように並べる
+  function spread(list) {
+    const pool = list.slice(), out = [];
+    while (pool.length) {
+      const last = out[out.length - 1];
+      let k = pool.findIndex((c) => !last || !c.author || c.author !== last.author);
+      if (k < 0) k = 0;
+      out.push(pool.splice(k, 1)[0]);
+    }
+    return out;
+  }
+
+  // ---- 読み込み ----
+  async function boot() {
+    try {
+      const res = await fetch('data/cards.json', { cache: 'no-cache' });
+      const data = await res.json();
+      S.related = data.related || {};
+      S.cards = (data.cards || []).map((c) => ({
+        id: String(c.id), title: c.title || '無題', author: (c.author || '').trim(),
+        url: safeUrl(c.url), site: c.site || siteOf(c.url), ep: c.ep || '',
+        text: c.text || '', tags: Array.isArray(c.tags) ? c.tags : []
+      }));
+      S.cards.forEach((c) => { S.byId[c.id] = c; });
+      S.order = spread(shuffle(S.cards));
+    } catch (e) {
+      $main.innerHTML = '<p class="empty">棚を開けませんでした。しばらくしてから読み込み直してください。</p>';
+      return;
+    }
+    history.replaceState({ v: 'shelf' }, '');
+    render();
+  }
+
+  // ---- 棚の並び ----
+  const current = () => S.trail[S.trail.length - 1];
+  function shelf() {
+    const w = current();
+    if (!w) return S.order;
+    const near = S.related[w] || [];
+    const exact = S.order.filter((c) => c.tags.includes(w));
+    const close = S.order.filter((c) => !c.tags.includes(w) && c.tags.some((t) => near.includes(t)));
+    return exact.concat(close);
+  }
+
+  // 本文中のタグ語をタップできるようにする
+  function textHtml(c) {
+    const words = c.tags.slice().sort((a, b) => b.length - a.length);
+    let out = '', buf = '', i = 0;
+    while (i < c.text.length) {
+      const w = words.find((t) => t && c.text.startsWith(t, i));
+      if (w) { out += esc(buf) + `<button class="tw" data-act="word" data-w="${esc(w)}">${esc(w)}</button>`; buf = ''; i += w.length; }
+      else { buf += c.text[i]; i++; }
+    }
+    return out + esc(buf) + '<span class="dots">……</span>';
+  }
+
+  const markBtn = (id, cls, label) => {
+    const on = !!S.marks[id];
+    return `<button class="mark ${cls || ''}" data-act="mark" data-id="${esc(id)}" aria-pressed="${on}" aria-label="しおり">${ribbon}${label ? `<span>${on ? '挟んだ' : 'しおり'}</span>` : ''}</button>`;
+  };
+  const head = (c) => esc(c.text.slice(0, 28)) + '……';
+  const mini = (c, withOrigin) => `<div class="mini">
+      <button class="open" data-act="read" data-id="${esc(c.id)}"><span class="h">${head(c)}</span>
+      <span class="t">──『${esc(c.title)}』${withOrigin && S.marks[c.id] ? `　<em>「${esc(S.marks[c.id])}」から</em>` : ''}</span></button>
+      ${markBtn(c.id)}</div>`;
+
+  // ---- 画面 ----
+  function viewShelf() {
+    const w = current();
+    let h = '<div class="trail"><span class="lbl">足跡</span>';
+    if (!S.trail.length) h += '<span class="lbl">― 気になる語に触れてください</span>';
+    S.trail.forEach((t, i) => { h += (i ? '<span class="arw" aria-hidden="true">→</span>' : '') + `<span class="w ${i === S.trail.length - 1 ? 'cur' : ''}">${esc(t)}</span>`; });
+    if (S.trail.length) h += '<button class="pill" data-act="reset">はじめから</button>';
+    h += '</div>';
+    if (w) h += `<div class="cap">「${esc(w)}」とその近くの語をふくむ三行半</div>`;
+    const list = shelf();
+    if (!list.length) h += '<p class="empty">この語をふくむ三行半は、まだ棚にありません。</p>';
+    h += '<div class="list">' + list.map((c) => `<article class="card">
+        <p class="text">${textHtml(c)}</p>
+        <div class="tags">${c.tags.map((t) => `<button class="tag" data-act="word" data-w="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+        <div class="foot"><span class="ttl">──『${esc(c.title)}』</span>
+          <div class="acts">${markBtn(c.id, '', true)}<button class="go" data-act="read" data-id="${esc(c.id)}">続きを読む →</button></div></div>
+      </article>`).join('') + '</div>';
+    return h;
+  }
+
+  function viewTag() {
+    const c = S.byId[S.reading];
+    if (!c) return '<p class="empty">この冒頭は書架から下げられました。</p>';
+    const counting = S.count !== null;
+    const name = c.author || UNNAMED;
+    const origin = S.marks[c.id] || current() || 'はじめの棚';
+    const rem = !!S.authors[c.author];
+    const others = c.author ? S.cards.filter((o) => o.author === c.author && o.id !== c.id) : [];
+    const goBtn = c.url ? `<a class="btn main" href="${esc(c.url)}" data-act="now">${counting ? '今すぐ開く →' : '続きを読みに行く →'}</a>` : '<span class="note">行き先が登録されていません</span>';
+    let h = '<button class="back" data-act="back">← 棚へもどる</button>';
+    h += `<div class="dest"><h2>『${esc(c.title)}』${esc(c.ep)}へ</h2>`;
+    if (counting) {
+      h += `<div class="note"><span id="cnt">${S.count}</span>秒後に${esc(c.site)}で開きます</div>
+        <div class="bar"><i id="bar" style="width:100%"></i></div>
+        <div class="row"><button class="btn sub" data-act="stop">止める</button>${goBtn}</div>`;
+    } else {
+      h += `<div class="note">${esc(c.site)}で開きます</div><div class="row" style="margin-top:12px">${goBtn}</div>`;
+    }
+    h += '</div>';
+    h += `<div class="who"><div><div class="by">書いたのは <b>${esc(name)}</b></div><div class="from">「${esc(origin)}」から出会いました</div></div>
+      <div class="r">${c.author ? `<button class="rem" data-act="remember" data-a="${esc(c.author)}" aria-pressed="${rem}">${rem ? '覚えている' : '作者を覚えておく'}</button>` : ''}
+      ${markBtn(c.id, 'round')}</div></div>`;
+    if (others.length) h += '<div class="sec"><div class="cap" style="padding-top:10px">この書き手のほかの三行半</div>' + others.map((o) => mini(o, false)).join('') + '</div>';
+    return h;
+  }
+
+  function viewMarks() {
+    const groups = [], idx = {};
+    const add = (key, label, dim, author) => { if (!idx[key]) { idx[key] = { label, dim, author, works: [] }; groups.push(idx[key]); } return idx[key]; };
+    Object.keys(S.authors).forEach((a) => add('a:' + a, a, false, a));
+    S.cards.forEach((c) => {
+      if (S.authors[c.author]) { idx['a:' + c.author].works.push(c); return; }
+      if (!S.marks[c.id]) return;
+      if (!S.revealed[c.id]) add('?', 'まだ名前を知らない書き手', true, '').works.push(c);
+      else if (!c.author) add('-', UNNAMED, true, '').works.push(c);
+      else add('a:' + c.author, c.author, false, c.author).works.push(c);
+    });
+    groups.sort((x, y) => (x.dim ? 1 : 0) - (y.dim ? 1 : 0));
+    const gone = Object.keys(S.marks).filter((id) => !S.byId[id]);
+    if (!groups.length && !gone.length) return '<p class="empty">まだ何もありません。<br>棚で気になった三行半にしおりを挟むか、書き手を覚えておくと、ここに並びます。</p>';
+    let h = '';
+    groups.forEach((g) => {
+      const rem = g.author && S.authors[g.author];
+      h += `<section class="group"><div class="ghead"><span class="gname ${g.dim ? 'dim' : ''}">${esc(g.label)}</span>
+        ${g.author ? `<button class="rem" data-act="remember" data-a="${esc(g.author)}" aria-pressed="${!!rem}">${rem ? '覚えている' : '覚えておく'}</button>` : ''}</div>
+        ${g.works.length ? g.works.map((c) => mini(c, true)).join('') : '<div class="gone">いまは棚に三行半がありません</div>'}</section>`;
+    });
+    if (gone.length) h += '<section class="group">' + gone.map((id) => `<div class="gone">この冒頭は書架から下げられました<button class="pill" data-act="unmark" data-id="${esc(id)}">外す</button></div>`).join('') + '</section>';
+    return h;
+  }
+
+  function render() {
+    $main.innerHTML = S.view === 'tag' ? viewTag() : S.view === 'marks' ? viewMarks() : viewShelf();
+    const n = Object.keys(S.marks).length + Object.keys(S.authors).length;
+    document.getElementById('tabMarks').textContent = 'しおりと書き手' + (n ? ' ' + n : '');
+    document.getElementById('tabShelf').setAttribute('aria-current', String(S.view !== 'marks'));
+    document.getElementById('tabMarks').setAttribute('aria-current', String(S.view === 'marks'));
+  }
+
+  // ---- カウント ----
+  function halt() { clearInterval(S.timer); S.timer = null; }
+  function stopCount() { if (S.count !== null) { halt(); S.count = null; render(); } }
+  function openTag(id, push) {
+    halt();
+    S.reading = id; S.view = 'tag'; S.revealed[id] = true; save();
+    const c = S.byId[id];
+    S.count = c && c.url ? SECS : null;
+    if (push) history.pushState({ v: 'tag', id }, '');
+    render(); window.scrollTo(0, 0);
+    if (S.count === null) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.getElementById('bar'); if (b) b.style.width = ((SECS - 1) / SECS * 100) + '%'; }));
+    S.timer = setInterval(() => {
+      S.count -= 1;
+      if (S.count <= 0) { halt(); S.count = null; location.href = c.url; return; }
+      const n = document.getElementById('cnt'), b = document.getElementById('bar');
+      if (n) n.textContent = S.count;
+      if (b) b.style.width = ((S.count - 1) / SECS * 100) + '%';
+    }, 1000);
+  }
+  function go(view) {
+    halt(); S.count = null; S.view = view;
+    history.pushState({ v: view }, '');
+    render(); window.scrollTo(0, 0);
+  }
+
+  // ---- 操作 ----
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const act = b.dataset.act, id = b.dataset.id;
+    if (act === 'word') { S.trail.push(b.dataset.w); if (S.view !== 'shelf') go('shelf'); else { render(); window.scrollTo(0, 0); } }
+    else if (act === 'reset') { S.trail = []; render(); }
+    else if (act === 'read') openTag(id, true);
+    else if (act === 'mark') {
+      if (S.marks[id]) delete S.marks[id]; else S.marks[id] = current() || 'はじめの棚';
+      save(); halt(); S.count = null; render();
+    }
+    else if (act === 'unmark') { delete S.marks[id]; save(); render(); }
+    else if (act === 'remember') {
+      const a = b.dataset.a;
+      if (S.authors[a]) delete S.authors[a]; else S.authors[a] = true;
+      save(); halt(); S.count = null; render();
+    }
+    else if (act === 'stop') stopCount();
+    else if (act === 'now') halt();
+    else if (act === 'back') history.back();
+    else if (act === 'tab') go(b.dataset.v);
+  });
+  window.addEventListener('popstate', (e) => {
+    halt(); S.count = null;
+    const st = e.state || { v: 'shelf' };
+    if (st.v === 'tag' && S.byId[st.id]) { S.reading = st.id; S.view = 'tag'; }
+    else S.view = st.v === 'marks' ? 'marks' : 'shelf';
+    render();
+  });
+  // 別のタブから戻ってきたときにカウントが走らないようにする
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { halt(); S.count = null; render(); } });
+
+  boot();
+})();
+</script>
+</body>
+</html>
