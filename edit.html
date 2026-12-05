@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>三行半を直す・下げる | boutou.jp</title>
+<meta name="theme-color" content="#F4F0E8">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F4F0E8;--card:#FBF9F4;--line:#E2DCD0;--line2:#D6CFC2;--ink:#22201C;--ink2:#4A453E;--mute:#6B655C;--faint:#8A8276;--shu:#B23A2A;--serif:'Shippori Mincho',serif;--sans:'Noto Sans JP',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--shu)}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;padding-bottom:48px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 10px;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.12em;color:var(--ink);text-decoration:none}
+.sub{font-size:12px;color:var(--mute)}
+main{padding:16px;display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:8px}
+label.q{font-size:14px;font-weight:500}
+.hint{font-size:11px;color:var(--mute);line-height:1.7}
+textarea,input[type=text],input[type=url]{width:100%;padding:12px;border:1px solid var(--line2);border-radius:4px;background:var(--card);font-size:14px}
+textarea{font-family:var(--serif);font-size:15px;line-height:1.8;resize:vertical;min-height:120px}
+input[type=text],input[type=url]{height:48px}
+.mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 18px 10px;display:flex;flex-direction:column;gap:6px}
+.text{margin:0;font-family:var(--serif);font-size:15px;line-height:1.9;text-align:justify}
+.dots{color:var(--faint)}
+.ttl{font-family:var(--serif);font-size:12px;color:var(--mute)}
+.row{display:flex;gap:10px;justify-content:flex-end}
+.btn{min-height:48px;border-radius:4px;background:var(--shu);color:#fff;font-size:15px;font-weight:500;width:100%}
+.btn:disabled{background:#C9B9AE;cursor:default}
+.small{min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:20px;font-size:13px;color:var(--ink2)}
+.small.danger{border-color:var(--shu);color:var(--shu)}
+.small.sure{background:var(--shu);color:#fff;border-color:var(--shu)}
+.cap{font-size:12px;color:var(--mute);line-height:1.7}
+.err{font-size:12px;color:var(--shu);line-height:1.7}
+.done{text-align:center;padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.done h1{margin:0;font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.1em}
+.foot{font-size:12px;color:var(--mute);text-align:center;padding-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><a class="logo" href="./">三行半</a><div class="sub">直す・下げる</div></header>
+  <main id="main"></main>
+</div>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(() => {
+  'use strict';
+  const B = window.Boutou;
+  const $main = document.getElementById('main');
+  let secret = '', mine = [];
+
+  function ask() {
+    $main.innerHTML = `
+      <div class="field">
+        <label class="q" for="secret">合言葉</label>
+        <input id="secret" type="text" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx">
+        <div class="hint">三行半を置いたときに受け取った合言葉を入れてください。</div>
+      </div>
+      <div class="err" id="err"></div>
+      <button class="btn" id="open">開く</button>
+      <div class="foot"><a href="register.html">新しく三行半を置く</a></div>`;
+    const $s = document.getElementById('secret');
+    document.getElementById('open').addEventListener('click', async () => {
+      const err = document.getElementById('err');
+      err.textContent = '';
+      if (B.normSecret($s.value).length < 12) { err.textContent = '合言葉が短すぎます。受け取ったものをそのまま入れてください。'; return; }
+      try {
+        const hash = await B.hashSecret($s.value);
+        const res = await fetch('data/cards.json', { cache: 'no-cache' });
+        const data = await res.json();
+        mine = (data.cards || []).filter((c) => c.key && c.key === hash);
+        if (!mine.length) {
+          err.textContent = 'この合言葉の三行半が見つかりません。置いたばかりの場合は、棚に並ぶまで1時間ほどお待ちください。';
+          return;
+        }
+        secret = $s.value.trim();
+        list();
+      } catch (e) {
+        err.textContent = '読み込めませんでした。しばらくしてからお試しください。';
+      }
+    });
+  }
+
+  function list() {
+    $main.innerHTML = '<div class="cap">あなたが置いた三行半</div>' + mine.map((c, i) => `
+      <div class="card">
+        <p class="text">${B.esc(c.text)}<span class="dots">……</span></p>
+        <div class="ttl">──『${B.esc(c.title)}』</div>
+        <div class="row"><button class="small" data-edit="${i}">直す</button><button class="small danger" data-drop="${i}">下げる</button></div>
+      </div>`).join('') + '<div class="foot"><a href="register.html">もう1枚置く</a></div>';
+    $main.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => edit(mine[+b.dataset.edit])));
+    $main.querySelectorAll('[data-drop]').forEach((b) => b.addEventListener('click', async () => {
+      if (b.dataset.sure !== '1') {   // 押し間違えを防ぐため、2回押して確定
+        b.dataset.sure = '1'; b.classList.add('sure'); b.textContent = '本当に下げる';
+        return;
+      }
+      b.disabled = true;
+      const c = mine[+b.dataset.drop];
+      try { await B.send({ kind: '取下げ', id: c.id, secret }); finish('下げる手続きをしました', '1時間ほどで棚から消えます。しおりに挟んでいた読者には「書架から下げられました」とだけ表示されます。'); }
+      catch (e) { b.disabled = false; b.textContent = '送れませんでした。もう一度押してください'; }
+    }));
+    window.scrollTo(0, 0);
+  }
+
+  function edit(c) {
+    $main.innerHTML = `
+      <div class="card"><p class="text">${B.esc(c.text)}<span class="dots">……</span></p><div class="ttl">──『${B.esc(c.title)}』</div></div>
+      <div class="field"><label class="q" for="title">題名</label><input id="title" type="text" maxlength="80" value="${B.esc(c.title)}"></div>
+      <div class="field"><label class="q" for="author">名札に出す名前</label><input id="author" type="text" maxlength="40" value="${B.esc(c.author || '')}"></div>
+      <div class="field"><label class="q" for="url">続きのURL</label><input id="url" type="url" value="${B.esc(c.url || '')}"></div>
+      <div class="field"><label class="q" for="text">本文</label>
+        <textarea id="text" maxlength="1200" placeholder="本文を直すときだけ、題名を除いた本文を改めて貼ってください。空欄なら今のままです。"></textarea>
+        <div class="hint">棚に並んでいるのは冒頭の約70字だけなので、本文はここに表示されません。</div></div>
+      <div class="err" id="err"></div>
+      <button class="btn" id="save">直した内容を送る</button>
+      <div class="foot"><a href="#" id="back">一覧にもどる</a></div>`;
+    const $ = (id) => document.getElementById(id);
+    $('back').addEventListener('click', (e) => { e.preventDefault(); list(); });
+    $('save').addEventListener('click', async () => {
+      const title = $('title').value.trim(), url = $('url').value.trim(), text = $('text').value.trim();
+      if (!title) { $('err').textContent = '題名を入れてください。'; return; }
+      if (!B.isUrl(url)) { $('err').textContent = 'URLの形が正しくありません。'; return; }
+      if (text && (B.clean(text).length < 20 || B.clean(text).length > 1000)) { $('err').textContent = '本文は20字以上、1000字までにしてください。'; return; }
+      $('save').disabled = true;
+      try {
+        await B.send({ kind: '更新', id: c.id, secret, title, url, author: $('author').value.trim() || '（なし）', text });
+        finish('直す手続きをしました', '1時間ほどで棚に反映されます。');
+      } catch (e) { $('save').disabled = false; $('err').textContent = '送れませんでした。もう一度お試しください。'; }
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function finish(h, p) {
+    $main.innerHTML = `<div class="done"><h1>${B.esc(h)}</h1><p class="cap">${B.esc(p)}</p><div class="foot"><a href="./">棚へもどる</a></div></div>`;
+    window.scrollTo(0, 0);
+  }
+
+  if (!B.form()) $main.innerHTML = '<p class="err">準備がまだできていません（config.js の設定が必要です）。</p>';
+  else ask();
+})();
+</script>
+</body>
+</html>
