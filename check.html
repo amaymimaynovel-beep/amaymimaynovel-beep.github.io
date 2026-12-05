@@ -22,8 +22,10 @@ button:disabled{background:#C9B9AE}
 <main>
   <h1>動作の確認</h1>
   <div id="out"></div>
-  <button id="test" disabled>テスト用の行を1つ送る</button>
+  <button id="test" disabled>テスト用の行を1つ送る（登録と同じ送り方）</button>
   <p class="hint" id="after"></p>
+  <button id="part" disabled>一部の項目だけで送る（編集・回収と同じ送り方）</button>
+  <p class="hint" id="after2"></p>
 </main>
 <script src="config.js"></script>
 <script src="common.js"></script>
@@ -67,6 +69,18 @@ button:disabled{background:#C9B9AE}
 
   const btn = document.getElementById('test');
   btn.disabled = !good;
+  const part = document.getElementById('part');
+  part.disabled = !good;
+  part.addEventListener('click', async () => {
+    part.disabled = true;
+    try {
+      await B.send({ kind: 'テスト', id: 'partial000' });
+      document.getElementById('after2').textContent = '送りました。シートに「種別：テスト」「カードID：partial000」の行が増えれば、編集・回収の送信も届きます。増えない場合は、フォームのどこかの質問が「必須」のままです。確かめたら、その行は消してかまいません。';
+    } catch (e) {
+      document.getElementById('after2').textContent = '送れませんでした：' + (e.message || e);
+      part.disabled = false;
+    }
+  });
   if (!good) document.getElementById('after').textContent = '× の項目を直してから、もう一度このページを開いてください。';
   btn.addEventListener('click', async () => {
     btn.disabled = true;

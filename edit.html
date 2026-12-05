@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>三行半を直す・下げる | boutou.jp</title>
+<title>放流した冒頭を編集・回収 | boutou.jp</title>
 <meta name="theme-color" content="#F4F0E8">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,6 +20,14 @@ a{color:var(--shu)}
 header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 10px;border-bottom:1px solid var(--line)}
 .logo{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.12em;color:var(--ink);text-decoration:none}
 .sub{font-size:12px;color:var(--mute)}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hlinks{display:flex;gap:6px;flex:none}
+.hlinks a{min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:18px;font-size:12px;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink2);white-space:nowrap}
+.hlinks a.pri{border-color:var(--shu);color:var(--shu)}
+.hlinks a[aria-current="page"]{background:var(--shu);border-color:var(--shu);color:#fff}
+.notice{font-size:13px;line-height:1.7;color:var(--ink2);background:var(--card);border:1px solid var(--shu);border-radius:4px;padding:12px 14px}
+.badge{font-size:12px;color:var(--shu);line-height:1.6}
+
 main{padding:16px;display:flex;flex-direction:column;gap:16px}
 .field{display:flex;flex-direction:column;gap:8px}
 label.q{font-size:14px;font-weight:500}
@@ -47,7 +55,8 @@ input[type=text],input[type=url]{height:48px}
 </head>
 <body>
 <div class="app">
-  <header><a class="logo" href="./">三行半</a><div class="sub">直す・下げる</div></header>
+  <header><div class="brand"><a class="logo" href="./">冒頭の海</a><div class="sub">三行半から出会う本棚</div></div>
+    <div class="hlinks"><a class="pri" href="register.html">放流する</a><a aria-current="page" href="edit.html">編集・回収</a></div></header>
   <main id="main"></main>
 </div>
 <script src="config.js"></script>
@@ -57,18 +66,19 @@ input[type=text],input[type=url]{height:48px}
   'use strict';
   const B = window.Boutou;
   const $main = document.getElementById('main');
-  let secret = '', mine = [];
+  let secret = '', mine = [], notice = '';
+  const pending = {};   // カードID → '更新' か '取下げ'（送ったが、まだ棚に反映されていないもの）
 
   function ask() {
     $main.innerHTML = `
       <div class="field">
         <label class="q" for="secret">合言葉</label>
         <input id="secret" type="text" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx">
-        <div class="hint">三行半を置いたときに受け取った合言葉を入れてください。</div>
+        <div class="hint">冒頭を放流したときに受け取った合言葉を入れてください。</div>
       </div>
       <div class="err" id="err"></div>
       <button class="btn" id="open">開く</button>
-      <div class="foot"><a href="register.html">新しく三行半を置く</a></div>`;
+      <div class="foot"><a href="register.html">新しく冒頭を放流する</a></div>`;
     const $s = document.getElementById('secret');
     document.getElementById('open').addEventListener('click', async () => {
       const err = document.getElementById('err');
@@ -80,7 +90,7 @@ input[type=text],input[type=url]{height:48px}
         const data = await res.json();
         mine = (data.cards || []).filter((c) => c.key && c.key === hash);
         if (!mine.length) {
-          err.textContent = 'この合言葉の三行半が見つかりません。置いたばかりの場合は、棚に並ぶまで1時間ほどお待ちください。';
+          err.textContent = 'この合言葉で放流した冒頭が見つかりません。放流したばかりの場合は、棚に並ぶまで1時間ほどお待ちください。';
           return;
         }
         secret = $s.value.trim();
@@ -92,21 +102,30 @@ input[type=text],input[type=url]{height:48px}
   }
 
   function list() {
-    $main.innerHTML = '<div class="cap">あなたが置いた三行半</div>' + mine.map((c, i) => `
+    $main.innerHTML = (notice ? `<div class="notice" role="status">${B.esc(notice)}</div>` : '') +
+      '<div class="cap">あなたが放流した冒頭</div>' + mine.map((c, i) => `
       <div class="card">
         <p class="text">${B.esc(c.text)}<span class="dots">……</span></p>
         <div class="ttl">──『${B.esc(c.title)}』</div>
-        <div class="row"><button class="small" data-edit="${i}">直す</button><button class="small danger" data-drop="${i}">下げる</button></div>
-      </div>`).join('') + '<div class="foot"><a href="register.html">もう1枚置く</a></div>';
+        ${pending[c.id] === '取下げ' ? '<div class="badge">回収の手続きをしました。1時間ほどで棚から消えます。</div>'
+          : (pending[c.id] === '更新' ? '<div class="badge">編集した内容を送りました。1時間ほどで反映されます。</div>' : '')}
+        ${pending[c.id] === '取下げ' ? '' : `<div class="row"><button class="small" data-edit="${i}">編集</button><button class="small danger" data-drop="${i}">回収</button></div>`}
+      </div>`).join('') + '<div class="foot"><a href="register.html">もう一つ放流する</a></div>';
+    notice = '';
     $main.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => edit(mine[+b.dataset.edit])));
     $main.querySelectorAll('[data-drop]').forEach((b) => b.addEventListener('click', async () => {
       if (b.dataset.sure !== '1') {   // 押し間違えを防ぐため、2回押して確定
-        b.dataset.sure = '1'; b.classList.add('sure'); b.textContent = '本当に下げる';
+        b.dataset.sure = '1'; b.classList.add('sure'); b.textContent = '本当に回収する';
         return;
       }
       b.disabled = true;
       const c = mine[+b.dataset.drop];
-      try { await B.send({ kind: '取下げ', id: c.id, secret }); finish('下げる手続きをしました', '1時間ほどで棚から消えます。しおりに挟んでいた読者には「書架から下げられました」とだけ表示されます。'); }
+      try {
+        await B.send({ kind: '取下げ', id: c.id, secret });
+        pending[c.id] = '取下げ';
+        notice = `『${c.title}』の回収の手続きをしました。しおりに挟んでいた読者には「作者のもとへ回収されました」とだけ表示されます。`;
+        list();
+      }
       catch (e) { b.disabled = false; b.textContent = '送れませんでした。もう一度押してください'; }
     }));
     window.scrollTo(0, 0);
@@ -117,12 +136,12 @@ input[type=text],input[type=url]{height:48px}
       <div class="card"><p class="text">${B.esc(c.text)}<span class="dots">……</span></p><div class="ttl">──『${B.esc(c.title)}』</div></div>
       <div class="field"><label class="q" for="title">題名</label><input id="title" type="text" maxlength="80" value="${B.esc(c.title)}"></div>
       <div class="field"><label class="q" for="author">名札に出す名前</label><input id="author" type="text" maxlength="40" value="${B.esc(c.author || '')}"></div>
-      <div class="field"><label class="q" for="url">続きのURL</label><input id="url" type="url" value="${B.esc(c.url || '')}"></div>
+      <div class="field"><label class="q" for="url">冒頭の故郷（URL）</label><input id="url" type="url" value="${B.esc(c.url || '')}"></div>
       <div class="field"><label class="q" for="text">本文</label>
-        <textarea id="text" maxlength="1200" placeholder="本文を直すときだけ、題名を除いた本文を改めて貼ってください。空欄なら今のままです。"></textarea>
+        <textarea id="text" maxlength="1200" placeholder="本文を編集するときだけ、題名を除いた本文を改めて貼ってください。空欄なら今のままです。"></textarea>
         <div class="hint">棚に並んでいるのは冒頭の約70字だけなので、本文はここに表示されません。</div></div>
       <div class="err" id="err"></div>
-      <button class="btn" id="save">直した内容を送る</button>
+      <button class="btn" id="save">編集した内容を送る</button>
       <div class="foot"><a href="#" id="back">一覧にもどる</a></div>`;
     const $ = (id) => document.getElementById(id);
     $('back').addEventListener('click', (e) => { e.preventDefault(); list(); });
@@ -134,16 +153,14 @@ input[type=text],input[type=url]{height:48px}
       $('save').disabled = true;
       try {
         await B.send({ kind: '更新', id: c.id, secret, title, url, author: $('author').value.trim() || '（なし）', text });
-        finish('直す手続きをしました', '1時間ほどで棚に反映されます。');
+        pending[c.id] = '更新';
+        notice = `『${title}』の編集した内容を送りました。1時間ほどで棚に反映されます。`;
+        list();
       } catch (e) { $('save').disabled = false; $('err').textContent = '送れませんでした。もう一度お試しください。'; }
     });
     window.scrollTo(0, 0);
   }
 
-  function finish(h, p) {
-    $main.innerHTML = `<div class="done"><h1>${B.esc(h)}</h1><p class="cap">${B.esc(p)}</p><div class="foot"><a href="./">棚へもどる</a></div></div>`;
-    window.scrollTo(0, 0);
-  }
 
   if (!B.form()) $main.innerHTML = '<p class="err">準備がまだできていません（config.js の設定が必要です）。</p>';
   else ask();

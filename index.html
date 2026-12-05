@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>三行半 | boutou.jp</title>
-<meta name="description" content="途切れた冒頭と出会う棚">
+<title>冒頭の海 | boutou.jp</title>
+<meta name="description" content="三行半から出会う本棚">
 <meta name="theme-color" content="#F4F0E8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 a{color:var(--shu)}
 .app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
 header{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:14px 20px 10px;border-bottom:1px solid var(--line)}
-.logo{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.12em}
+.logo{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.12em;color:var(--ink);text-decoration:none}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hlinks{display:flex;gap:6px;flex:none}
+.hlinks a{min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:18px;font-size:12px;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink2);white-space:nowrap}
+.hlinks a.pri{border-color:var(--shu);color:var(--shu)}
+.hlinks a[aria-current="page"]{background:var(--shu);border-color:var(--shu);color:#fff}
+
 .sub{font-size:12px;color:var(--mute)}
 main{flex:1;padding:0 16px 96px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:2;background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -93,10 +99,8 @@ nav button[aria-current="true"]{color:var(--shu)}
 </head>
 <body>
 <div class="app">
-  <header>
-    <div class="logo">三行半</div>
-    <div class="sub">途切れた冒頭と出会う棚</div>
-  </header>
+  <header><div class="brand"><a class="logo" href="./">冒頭の海</a><div class="sub">三行半から出会う本棚</div></div>
+    <div class="hlinks"><a class="pri" href="register.html">放流する</a><a href="edit.html">編集・回収</a></div></header>
   <main id="main" aria-live="polite"><p class="empty">棚を開いています…</p></main>
 </div>
 <nav><div class="in">
@@ -211,23 +215,22 @@ nav button[aria-current="true"]{color:var(--shu)}
     S.trail.forEach((t, i) => { h += (i ? '<span class="arw" aria-hidden="true">→</span>' : '') + `<span class="w ${i === S.trail.length - 1 ? 'cur' : ''}">${esc(t)}</span>`; });
     if (S.trail.length) h += '<button class="pill" data-act="reset">はじめから</button>';
     h += '</div>';
-    if (w) h += `<div class="cap">「${esc(w)}」とその近くの語をふくむ三行半</div>`;
+    if (w) h += `<div class="cap">「${esc(w)}」とその近くの語をふくむ冒頭</div>`;
     const list = shelf();
-    if (!list.length) h += '<p class="empty">この語をふくむ三行半は、まだ棚にありません。</p>';
+    if (!list.length) h += '<p class="empty">この語をふくむ冒頭は、まだ流れ着いていません。</p>';
     h += '<div class="list">' + list.map((c) => `<article class="card">
         <p class="text">${textHtml(c)}</p>
         <div class="tags">${c.tags.map((t) => `<button class="tag" data-act="word" data-w="${esc(t)}">${esc(t)}</button>`).join('')}</div>
         <div class="foot"><span class="ttl">──『${esc(c.title)}』</span>
           <div class="acts">${markBtn(c.id, '', true)}<button class="go" data-act="read" data-id="${esc(c.id)}">続きを読む →</button></div></div>
       </article>`).join('') + '</div>';
-    h += '<p class="credit"><a href="register.html">三行半を置く</a>　・　<a href="edit.html">置いた三行半を直す・下げる</a></p>';
-    h += '<p class="credit" style="padding-top:8px">語の仲間分けに <a href="https://bond-lab.github.io/wnja/" rel="noopener">日本語WordNet</a> と <a href="https://github.com/WorksApplications/SudachiDict" rel="noopener">SudachiDict</a> を使っています</p>';
+    h += '<p class="credit">語の仲間分けに <a href="https://bond-lab.github.io/wnja/" rel="noopener">日本語WordNet</a> と <a href="https://github.com/WorksApplications/SudachiDict" rel="noopener">SudachiDict</a> を使っています</p>';
     return h;
   }
 
   function viewTag() {
     const c = S.byId[S.reading];
-    if (!c) return '<p class="empty">この冒頭は書架から下げられました。</p>';
+    if (!c) return '<p class="empty">この冒頭は作者のもとへ回収されました。</p>';
     const counting = S.count !== null;
     const name = c.author || UNNAMED;
     const origin = S.marks[c.id] || current() || 'はじめの棚';
@@ -247,7 +250,7 @@ nav button[aria-current="true"]{color:var(--shu)}
     h += `<div class="who"><div><div class="by">書いたのは <b>${esc(name)}</b></div><div class="from">「${esc(origin)}」から出会いました</div></div>
       <div class="r">${c.author ? `<button class="rem" data-act="remember" data-a="${esc(c.author)}" aria-pressed="${rem}">${rem ? '覚えている' : '作者を覚えておく'}</button>` : ''}
       ${markBtn(c.id, 'round')}</div></div>`;
-    if (others.length) h += '<div class="sec"><div class="cap" style="padding-top:10px">この書き手のほかの三行半</div>' + others.map((o) => mini(o, false)).join('') + '</div>';
+    if (others.length) h += '<div class="sec"><div class="cap" style="padding-top:10px">この書き手のほかの冒頭</div>' + others.map((o) => mini(o, false)).join('') + '</div>';
     return h;
   }
 
@@ -264,15 +267,15 @@ nav button[aria-current="true"]{color:var(--shu)}
     });
     groups.sort((x, y) => (x.dim ? 1 : 0) - (y.dim ? 1 : 0));
     const gone = Object.keys(S.marks).filter((id) => !S.byId[id]);
-    if (!groups.length && !gone.length) return '<p class="empty">まだ何もありません。<br>棚で気になった三行半にしおりを挟むか、書き手を覚えておくと、ここに並びます。</p>';
+    if (!groups.length && !gone.length) return '<p class="empty">まだ何もありません。<br>海で気になった冒頭にしおりを挟むか、書き手を覚えておくと、ここに並びます。</p>';
     let h = '';
     groups.forEach((g) => {
       const rem = g.author && S.authors[g.author];
       h += `<section class="group"><div class="ghead"><span class="gname ${g.dim ? 'dim' : ''}">${esc(g.label)}</span>
         ${g.author ? `<button class="rem" data-act="remember" data-a="${esc(g.author)}" aria-pressed="${!!rem}">${rem ? '覚えている' : '覚えておく'}</button>` : ''}</div>
-        ${g.works.length ? g.works.map((c) => mini(c, true)).join('') : '<div class="gone">いまは棚に三行半がありません</div>'}</section>`;
+        ${g.works.length ? g.works.map((c) => mini(c, true)).join('') : '<div class="gone">いまは流れている冒頭がありません</div>'}</section>`;
     });
-    if (gone.length) h += '<section class="group">' + gone.map((id) => `<div class="gone">この冒頭は書架から下げられました<button class="pill" data-act="unmark" data-id="${esc(id)}">外す</button></div>`).join('') + '</section>';
+    if (gone.length) h += '<section class="group">' + gone.map((id) => `<div class="gone">この冒頭は作者のもとへ回収されました<button class="pill" data-act="unmark" data-id="${esc(id)}">外す</button></div>`).join('') + '</section>';
     return h;
   }
 

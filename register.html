@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>三行半を置く | boutou.jp</title>
+<title>冒頭を放流する | boutou.jp</title>
 <meta name="theme-color" content="#F4F0E8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,6 +19,12 @@ a{color:var(--shu)}
 header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 10px;border-bottom:1px solid var(--line)}
 .logo{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.12em;color:var(--ink);text-decoration:none}
 .sub{font-size:12px;color:var(--mute)}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hlinks{display:flex;gap:6px;flex:none}
+.hlinks a{min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:18px;font-size:12px;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink2);white-space:nowrap}
+.hlinks a.pri{border-color:var(--shu);color:var(--shu)}
+.hlinks a[aria-current="page"]{background:var(--shu);border-color:var(--shu);color:#fff}
+
 main{padding:16px;display:flex;flex-direction:column;gap:18px}
 .field{display:flex;flex-direction:column;gap:8px}
 label.q{font-size:14px;font-weight:500}
@@ -51,7 +57,8 @@ input[type=text],input[type=url]{height:48px}
 </head>
 <body>
 <div class="app">
-  <header><a class="logo" href="./">三行半</a><div class="sub">三行半を置く</div></header>
+  <header><div class="brand"><a class="logo" href="./">冒頭の海</a><div class="sub">三行半から出会う本棚</div></div>
+    <div class="hlinks"><a class="pri" aria-current="page" href="register.html">放流する</a><a href="edit.html">編集・回収</a></div></header>
   <main id="main"></main>
 </div>
 <script src="config.js"></script>
@@ -73,23 +80,23 @@ input[type=text],input[type=url]{height:48px}
       <input id="title" type="text" maxlength="80" placeholder="1行目から読み取ります">
     </div>
     <div class="field">
-      <label class="q" for="url"><b>2</b>続きのURLを貼る</label>
+      <label class="q" for="url"><b>2</b>冒頭の故郷を教える（URL）</label>
       <input id="url" type="url" inputmode="url" placeholder="https://">
       <div class="site" id="site"></div>
     </div>
     <div class="box">
       <label class="q" for="author" style="font-size:13px">名札に出す名前（なくてもかまいません）</label>
       <input id="author" type="text" maxlength="40" placeholder="筆名">
-      <label class="q" for="old" style="font-size:13px">合言葉（2枚目からの方）</label>
+      <label class="q" for="old" style="font-size:13px">合言葉（2つ目からの方）</label>
       <input id="old" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="前に受け取った合言葉">
-      <div class="hint">同じ合言葉で置くと、あとでまとめて直したり下げたりできます。はじめての方は空欄のままにしてください。新しい合言葉をお渡しします。</div>
+      <div class="hint">同じ合言葉で放流すると、あとでまとめて編集・回収できます。はじめての方は空欄のままにしてください。新しい合言葉をお渡しします。</div>
     </div>
     <div id="preview"></div>
     <label class="agree"><input type="checkbox" id="agree">
-      <span>自分の作品の冒頭（約70字）とタグ、題名、名前、続きのURLを boutou.jp に公開することに同意します。合言葉があれば、いつでも直したり下げたりできます。</span></label>
+      <span>自分の作品の冒頭（約70字）とタグ、題名、名前、冒頭の故郷のURLを boutou.jp に公開することに同意します。合言葉があれば、いつでも編集・回収できます。</span></label>
     <div class="err" id="err"></div>
-    <button class="btn" id="send" disabled>棚に置く</button>
-    <div class="foot"><a href="edit.html">置いた三行半を直す・下げる</a></div>`;
+    <button class="btn" id="send" disabled>放流する</button>
+    <div class="foot"><a href="edit.html">放流した冒頭を編集・回収</a></div>`;
 
   function show() {
     $main.innerHTML = form;
@@ -153,9 +160,9 @@ input[type=text],input[type=url]{height:48px}
       ${isNew ? `<div class="cap" style="margin-top:12px">あなたの合言葉</div>
         <div class="secret" id="secret">${B.esc(secret)}</div>
         <button class="btn line" id="copy">合言葉をコピーする</button>
-        <p class="warn">この合言葉は<b>この画面でしか表示されません</b>。なくすと、置いた三行半を自分で直したり下げたりできなくなります。メモやパスワード管理アプリに保存してください。2枚目からも同じ合言葉を使えます。</p>`
-        : `<p class="warn">いつもの合言葉で受け付けました。直したり下げたりするときも、同じ合言葉を使います。</p>`}
-      <button class="btn" id="again">もう1枚置く</button>
+        <p class="warn">この合言葉は<b>この画面でしか表示されません</b>。なくすと、放流した冒頭を自分で編集・回収できなくなります。メモやパスワード管理アプリに保存してください。2つ目からも同じ合言葉を使えます。</p>`
+        : `<p class="warn">いつもの合言葉で受け付けました。編集・回収するときも、同じ合言葉を使います。</p>`}
+      <button class="btn" id="again">もう一つ放流する</button>
       <div class="foot"><a href="./">棚へもどる</a></div></div>`;
     const c = document.getElementById('copy');
     if (c) c.addEventListener('click', async () => {
