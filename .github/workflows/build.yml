@@ -65,7 +65,7 @@ jobs:
       - name: 公開するファイルをまとめる
         run: |
           mkdir -p _site/data
-          cp index.html register.html edit.html check.html config.js common.js _site/
+          cp index.html register.html edit.html check.html terms.html privacy.html config.js common.js _site/
           cp data/cards.json _site/data/
           if [ -f CNAME ]; then cp CNAME _site/; fi
 
