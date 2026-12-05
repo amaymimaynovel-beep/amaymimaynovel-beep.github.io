@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>冒頭の森 | boutou.jp</title>
-<meta name="description" content="三行半で出会う棚">
+<title>三行半 | boutou.jp</title>
+<meta name="description" content="途切れた冒頭と出会う棚">
 <meta name="theme-color" content="#F4F0E8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -94,8 +94,8 @@ nav button[aria-current="true"]{color:var(--shu)}
 <body>
 <div class="app">
   <header>
-    <div class="logo">冒頭の森</div>
-    <div class="sub">三行半で出会う棚</div>
+    <div class="logo">三行半</div>
+    <div class="sub">途切れた冒頭と出会う棚</div>
   </header>
   <main id="main" aria-live="polite"><p class="empty">棚を開いています…</p></main>
 </div>
@@ -220,7 +220,8 @@ nav button[aria-current="true"]{color:var(--shu)}
         <div class="foot"><span class="ttl">──『${esc(c.title)}』</span>
           <div class="acts">${markBtn(c.id, '', true)}<button class="go" data-act="read" data-id="${esc(c.id)}">続きを読む →</button></div></div>
       </article>`).join('') + '</div>';
-    h += '<p class="credit">語の仲間分けに <a href="https://bond-lab.github.io/wnja/" rel="noopener">日本語WordNet</a> と <a href="https://github.com/WorksApplications/SudachiDict" rel="noopener">SudachiDict</a> を使っています</p>';
+    h += '<p class="credit"><a href="register.html">三行半を置く</a>　・　<a href="edit.html">置いた三行半を直す・下げる</a></p>';
+    h += '<p class="credit" style="padding-top:8px">語の仲間分けに <a href="https://bond-lab.github.io/wnja/" rel="noopener">日本語WordNet</a> と <a href="https://github.com/WorksApplications/SudachiDict" rel="noopener">SudachiDict</a> を使っています</p>';
     return h;
   }
 
