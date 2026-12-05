@@ -40,6 +40,20 @@ jobs:
       - name: 似た意味の語の辞書を取ってくる
         run: curl -sSfL https://raw.githubusercontent.com/WorksApplications/SudachiDict/develop/src/main/text/synonyms.txt -o synonyms.txt || echo "辞書を取れなかったので、似た意味の語の仲間分けなしで続けます"
 
+      - name: 近い語の辞書（日本語WordNet）を用意する
+        id: wncache
+        uses: actions/cache@v4
+        with:
+          path: wnjpn.db
+          key: wnjpn-v1.1
+
+      - name: 近い語の辞書を取ってくる（初回だけ）
+        if: steps.wncache.outputs.cache-hit != 'true'
+        run: |
+          curl -sSfL https://github.com/bond-lab/wnja/releases/download/v1.1/wnjpn.db.gz -o wnjpn.db.gz \
+            && gunzip -f wnjpn.db.gz \
+            || echo "WordNet を取れなかったので、近い語なしで続けます"
+
       - name: source.csv から cards.json を作る
         run: |
           if [ -f data/source.csv ]; then
