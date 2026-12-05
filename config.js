@@ -15,6 +15,6 @@
 //   合言葉           → secret
 //
 window.BOUTOU_CONFIG = {
-  PREFILL_URL: 'ここに事前入力した URL を貼ります',
+  PREFILL_URL: 'https://docs.google.com/forms/d/e/1FAIpQLSfQ9QTMk024IeVmXs248L4ShDerfUbStlT9gcc96XaaSgaL_g/viewform?usp=pp_url&entry.1541371433=title&entry.1460922532=author&entry.1980854516=text&entry.112746766=url&entry.863325256=%E3%81%AF%E3%81%84&entry.1844287221=kind&entry.1815557543=id&entry.204619497=hash&entry.680036778=secret',
   CUT: 70   // 三行半の字数（scripts/build.py の CUT と同じにする）
 };
