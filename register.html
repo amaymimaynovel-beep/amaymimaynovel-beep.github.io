@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>三行半を置く | boutou.jp</title>
+<meta name="theme-color" content="#F4F0E8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F4F0E8;--card:#FBF9F4;--line:#E2DCD0;--line2:#D6CFC2;--ink:#22201C;--ink2:#4A453E;--mute:#6B655C;--faint:#8A8276;--shu:#B23A2A;--serif:'Shippori Mincho',serif;--sans:'Noto Sans JP',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--shu)}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;padding-bottom:48px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 10px;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.12em;color:var(--ink);text-decoration:none}
+.sub{font-size:12px;color:var(--mute)}
+main{padding:16px;display:flex;flex-direction:column;gap:18px}
+.field{display:flex;flex-direction:column;gap:8px}
+label.q{font-size:14px;font-weight:500}
+label.q b{color:var(--shu);font-weight:500;margin-right:8px}
+.hint{font-size:11px;color:var(--mute);line-height:1.7}
+textarea,input[type=text],input[type=url]{width:100%;padding:12px;border:1px solid var(--line2);border-radius:4px;background:var(--card);font-size:14px}
+textarea{font-family:var(--serif);font-size:15px;line-height:1.8;resize:vertical;min-height:140px}
+input[type=text],input[type=url]{height:48px}
+.site{font-size:12px;color:var(--ink2)}
+.site span{color:var(--shu)}
+.box{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px dashed var(--line2);border-radius:4px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.8;color:var(--ink2)}
+.agree input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--shu)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px 20px 14px}
+.text{margin:0;font-family:var(--serif);font-size:16px;line-height:2;letter-spacing:.04em;text-align:justify}
+.dots{color:var(--faint)}
+.note{font-size:11px;color:var(--shu);padding-top:4px}
+.ttl{font-family:var(--serif);font-size:12px;color:var(--mute);padding-top:10px}
+.cap{font-size:12px;color:var(--mute)}
+.btn{min-height:52px;border-radius:4px;background:var(--shu);color:#fff;font-size:15px;font-weight:500;letter-spacing:.1em;width:100%}
+.btn:disabled{background:#C9B9AE;cursor:default}
+.btn.line{background:none;border:1px solid var(--shu);color:var(--shu)}
+.err{font-size:12px;color:var(--shu);line-height:1.7}
+.done{text-align:center;display:flex;flex-direction:column;gap:10px;padding-top:8px}
+.done h1{margin:0;font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.1em}
+.secret{font-family:ui-monospace,Menlo,monospace;font-size:22px;letter-spacing:.06em;padding:16px;border:1px solid var(--shu);border-radius:4px;background:var(--card);user-select:all;word-break:break-all}
+.warn{font-size:13px;line-height:1.8;color:var(--ink2);text-align:left}
+.foot{font-size:12px;color:var(--mute);text-align:center;padding-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><a class="logo" href="./">三行半</a><div class="sub">三行半を置く</div></header>
+  <main id="main"></main>
+</div>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(() => {
+  'use strict';
+  const B = window.Boutou;
+  const $main = document.getElementById('main');
+
+  const form = `
+    <div class="field">
+      <label class="q" for="text"><b>1</b>冒頭を貼る</label>
+      <textarea id="text" placeholder="題名から本文の書き出しまで選んでコピーし、ここに貼ってください。長めでかまいません（1000字まで）。" maxlength="1200"></textarea>
+      <div class="hint">1行目が短ければ題名として読み取ります。タグは、貼った文章ぜんぶから棚に並ぶときに自動で選ばれます。</div>
+    </div>
+    <div class="field">
+      <label class="q" for="title">題名</label>
+      <input id="title" type="text" maxlength="80" placeholder="1行目から読み取ります">
+    </div>
+    <div class="field">
+      <label class="q" for="url"><b>2</b>続きのURLを貼る</label>
+      <input id="url" type="url" inputmode="url" placeholder="https://">
+      <div class="site" id="site"></div>
+    </div>
+    <div class="box">
+      <label class="q" for="author" style="font-size:13px">名札に出す名前（なくてもかまいません）</label>
+      <input id="author" type="text" maxlength="40" placeholder="筆名">
+      <label class="q" for="old" style="font-size:13px">合言葉（2枚目からの方）</label>
+      <input id="old" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="前に受け取った合言葉">
+      <div class="hint">同じ合言葉で置くと、あとでまとめて直したり下げたりできます。はじめての方は空欄のままにしてください。新しい合言葉をお渡しします。</div>
+    </div>
+    <div id="preview"></div>
+    <label class="agree"><input type="checkbox" id="agree">
+      <span>自分の作品の冒頭（約70字）とタグ、題名、名前、続きのURLを boutou.jp に公開することに同意します。合言葉があれば、いつでも直したり下げたりできます。</span></label>
+    <div class="err" id="err"></div>
+    <button class="btn" id="send" disabled>棚に置く</button>
+    <div class="foot"><a href="edit.html">置いた三行半を直す・下げる</a></div>`;
+
+  function show() {
+    $main.innerHTML = form;
+    const $ = (id) => document.getElementById(id);
+    let titleTouched = false;
+
+    function split() {
+      const raw = $('text').value.replace(/\r/g, '');
+      const lines = raw.split('\n');
+      if (lines.length > 1 && lines[0].trim() && lines[0].trim().length <= 30) {
+        return { title: lines[0].trim(), body: lines.slice(1).join('\n') };
+      }
+      return { title: '', body: raw };
+    }
+    function update() {
+      const s = split();
+      if (!titleTouched) $('title').value = s.title;
+      const url = $('url').value.trim();
+      $('site').innerHTML = B.isUrl(url) ? `行き先：<span>${B.esc(B.siteOf(url))}</span>（URLから判定しました）` : '';
+      const body = B.clean(s.body);
+      const shown = B.cut(s.body);
+      $('preview').innerHTML = body ? `<div class="cap" style="margin-bottom:8px">棚ではこう見えます</div>
+        <div class="card"><p class="text">${B.esc(shown)}<span class="dots">……</span></p>
+        <div class="note">↑ ${shown.length}字目で途切れます（貼った文章は${body.length}字）</div>
+        <div class="ttl">──『${B.esc($('title').value.trim() || '題名')}』</div></div>` : '';
+      const ok = body.length >= 20 && body.length <= 1000 && $('title').value.trim() && B.isUrl(url) && $('agree').checked;
+      $('send').disabled = !ok;
+      $('err').textContent = body.length > 1000 ? '本文は1000字までにしてください。' : '';
+    }
+    $('text').addEventListener('input', update);
+    $('title').addEventListener('input', () => { titleTouched = true; update(); });
+    $('url').addEventListener('input', update);
+    $('agree').addEventListener('change', update);
+
+    $('send').addEventListener('click', async () => {
+      $('send').disabled = true;
+      $('err').textContent = '';
+      const s = split();
+      const old = $('old').value.trim();
+      if (old && B.normSecret(old).length < 12) { $('err').textContent = '合言葉が短すぎます。受け取ったものをそのまま入れてください。'; update(); return; }
+      const secret = old || B.makeSecret();
+      try {
+        const hash = await B.hashSecret(secret);
+        await B.send({
+          kind: '新規', id: B.makeId(), hash,
+          title: $('title').value.trim(), author: $('author').value.trim(),
+          text: s.body.trim(), url: $('url').value.trim(), agree: true
+        });
+        done(secret, !old);
+      } catch (e) {
+        $('err').textContent = '送れませんでした。通信の状態を確かめて、もう一度お試しください。' + (e && e.message ? '（' + e.message + '）' : '');
+        update();
+      }
+    });
+  }
+
+  function done(secret, isNew) {
+    $main.innerHTML = `<div class="done">
+      <h1>受け付けました</h1>
+      <div class="cap">1時間ほどで棚に並びます</div>
+      ${isNew ? `<div class="cap" style="margin-top:12px">あなたの合言葉</div>
+        <div class="secret" id="secret">${B.esc(secret)}</div>
+        <button class="btn line" id="copy">合言葉をコピーする</button>
+        <p class="warn">この合言葉は<b>この画面でしか表示されません</b>。なくすと、置いた三行半を自分で直したり下げたりできなくなります。メモやパスワード管理アプリに保存してください。2枚目からも同じ合言葉を使えます。</p>`
+        : `<p class="warn">いつもの合言葉で受け付けました。直したり下げたりするときも、同じ合言葉を使います。</p>`}
+      <button class="btn" id="again">もう1枚置く</button>
+      <div class="foot"><a href="./">棚へもどる</a></div></div>`;
+    const c = document.getElementById('copy');
+    if (c) c.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(secret); c.textContent = 'コピーしました'; }
+      catch (e) { c.textContent = '合言葉を長押ししてコピーしてください'; }
+    });
+    document.getElementById('again').addEventListener('click', () => { show(); window.scrollTo(0, 0); });
+    window.scrollTo(0, 0);
+  }
+
+  if (!B.form()) {
+    $main.innerHTML = '<p class="err">登録の準備がまだできていません（config.js の設定が必要です）。</p>';
+  } else {
+    show();
+  }
+})();
+</script>
+</body>
+</html>
