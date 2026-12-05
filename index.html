@@ -87,6 +87,8 @@ nav button[aria-current="true"]{color:var(--shu)}
 .gname.dim{font-size:13px;color:var(--mute);font-weight:400}
 .gone{font-size:13px;color:var(--mute);padding:12px 14px;border:1px dashed var(--line2);border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .empty{padding:40px 4px;font-size:14px;color:var(--mute);line-height:1.8}
+.credit{font-size:11px;color:var(--mute);line-height:1.7;padding:28px 4px 0;text-align:center}
+.credit a{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -218,6 +220,7 @@ nav button[aria-current="true"]{color:var(--shu)}
         <div class="foot"><span class="ttl">──『${esc(c.title)}』</span>
           <div class="acts">${markBtn(c.id, '', true)}<button class="go" data-act="read" data-id="${esc(c.id)}">続きを読む →</button></div></div>
       </article>`).join('') + '</div>';
+    h += '<p class="credit">語の仲間分けに <a href="https://bond-lab.github.io/wnja/" rel="noopener">日本語WordNet</a> と <a href="https://github.com/WorksApplications/SudachiDict" rel="noopener">SudachiDict</a> を使っています</p>';
     return h;
   }
 
