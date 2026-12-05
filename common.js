@@ -38,6 +38,7 @@
 
   // 合言葉を元に戻せない値（SHA-256）にする。Apps Script 側と同じ計算。
   B.hashSecret = async (secret) => {
+    if (!(window.crypto && crypto.subtle)) throw new Error('https:// で始まるアドレスで開き直してください');
     const data = new TextEncoder().encode(SALT + B.normSecret(secret));
     const buf = await crypto.subtle.digest('SHA-256', data);
     return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
