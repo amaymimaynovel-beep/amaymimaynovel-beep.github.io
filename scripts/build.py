@@ -77,6 +77,9 @@ def read_rows():
         "url": find_col(head, "URL", "url", "場所", "リンク", "link"),
         "agree": find_col(head, "同意"),
         "ep": find_col(head, "話数", "何話"),
+        "cid": find_col(head, "カードID"),
+        "key": find_col(head, "合言葉ハッシュ"),
+        "kind": find_col(head, "種別"),
     }
     for k in ("title", "text", "url"):
         if col[k] is None:
@@ -86,6 +89,8 @@ def read_rows():
     for r in body:
         agree = get(r, "agree")
         if col["agree"] is not None and not (agree.startswith("はい") or "同意する" in agree or agree == "同意します"):
+            continue
+        if get(r, "kind") in ("更新", "取下げ"):   # 直す・下げる の依頼の行は棚に出さない
             continue
         if not get(r, "text") or not get(r, "title"):
             continue
@@ -211,8 +216,10 @@ def main():
     seen = set()
     for r in rows:
         full = clean(r["text"])
-        ident = (r["url"] or r["title"]) + "|" + r["title"]
-        cid = hashlib.sha1(ident.encode("utf-8")).hexdigest()[:10]
+        cid = r.get("cid", "")
+        if not re.fullmatch(r"[a-z0-9]{6,20}", cid):   # カードIDがない古い行は、URLと題名から作る
+            ident = (r["url"] or r["title"]) + "|" + r["title"]
+            cid = hashlib.sha1(ident.encode("utf-8")).hexdigest()[:10]
         if cid in seen:            # 同じ作品が二度送られたら、あとのほうを使う
             idx = next(i for i, c in enumerate(cards) if c["id"] == cid)
             cards.pop(idx); bags.pop(idx)
@@ -225,6 +232,8 @@ def main():
             "ep": r.get("ep", ""),
             "text": cut(full),
         })
+        if re.fullmatch(r"[0-9a-f]{64}", r.get("key", "")):
+            cards[-1]["key"] = r["key"]   # 合言葉を元に戻せない形にした値。編集ページで自分の三行半を探すのに使う
         bags.append((Counter(nouns(tok, full)), full[:CUT]))
 
     n = len(cards)
