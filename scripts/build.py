@@ -90,7 +90,7 @@ def read_rows():
         agree = get(r, "agree")
         if col["agree"] is not None and not (agree.startswith("はい") or "同意する" in agree or agree == "同意します"):
             continue
-        if get(r, "kind") in ("更新", "取下げ"):   # 直す・下げる の依頼の行は棚に出さない
+        if get(r, "kind") in ("更新", "取下げ", "テスト"):   # 直す・下げる の依頼の行は棚に出さない
             continue
         if not get(r, "text") or not get(r, "title"):
             continue
